@@ -4,6 +4,7 @@
 {% block content %}
 <div class="container mt-4">
     <h2>{{ category.category_nm }} のメモ一覧</h2>
+    <div class="table-responsive">
     <table class="table table-striped">
         <thead>
             <tr>
@@ -58,7 +59,7 @@
                 </td>
                 <td class="align-middle">
                     {% if note.image_url %}
-                        <img src="{{ note.image_url }}" alt="画像" style="max-height :80px;">
+                        <img src="{{ note.image_url }}" alt="画像" class="img-fluid rounded" style="max-height :80px;">
                     {% else %}
                         <span class="text-muted">画像なし</span>
                     {% endif %}
@@ -95,10 +96,11 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
 </div>
 {% endblock %}
 {% block navbar_button %}
-<div class="d-flex gap-2">
+<div class="d-flex gap-2 flex-wrap">
     <a href="{{ url_for('add_memo', category_id=category.category_id) }}" class="btn btn-primary">
         メモ追加
     </a>
