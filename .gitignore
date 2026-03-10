@@ -1,0 +1,21 @@
+# python
+__pycache__/
+*.pyc
+
+# virtual env
+venv/
+
+# environment
+.env
+
+# flask
+instance/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# personal
+MFAデバイス.txt
+サーバ起動.bat
+操作まとめ.sql

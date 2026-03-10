@@ -1,0 +1,164 @@
+<!-- メモ一覧画面 -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>{{ category.category_nm }} のメモ一覧</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">点数</th>
+                <th scope="col">タイトル</th>
+                <th scope="col">画像</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for note in notes %}
+            <tr>
+                <td>
+                    <div>{{ note.score }}点</div>
+                    <!-- 点数によって星の数を表示 -->
+                    <div class="text-warning">
+                        {% set stars = 0 %}
+                        {% if note.score == 100 %}
+                            {% set stars = 5 %}
+                        {% elif note.score >= 90 %}
+                            {% set stars = 4.5 %}
+                        {% elif note.score >= 70 %}
+                            {% set stars = 4 %}
+                        {% elif note.score >= 50 %}
+                            {% set stars = 3.5 %}
+                        {% elif note.score >= 40 %}
+                            {% set stars = 3 %}
+                        {% elif note.score >= 30 %}
+                            {% set stars = 2.5 %}
+                        {% elif note.score >= 20 %}
+                            {% set stars = 2 %}
+                        {% elif note.score >= 10 %}
+                            {% set stars = 1.5 %}
+                        {% elif note.score >= 1 %}
+                            {% set stars = 1 %}
+                        {% else %}
+                            {% set stars = 0 %}
+                        {% endif %}
+
+                        {% for i in range(stars|int) %}
+                            <i class="bi bi-star-fill"></i>
+                        {% endfor %}
+                        {% if stars - (stars|int) >= 0.5 %}
+                            <i class="bi bi-star-half"></i>
+                        {% endif %}
+                    </div>
+                </td>
+                <td class="align-middle">
+                    <i class="bi bi-file-earmark-text text-primary me-1"></i>
+                     <a href="{{ url_for('memo_detail', note_id=note.note_id) }}" class="text-decoration-none text-dark">
+                        {{ note.note_name }}
+                    </a>
+                </td>
+                <td class="align-middle">
+                    {% if note.image_url %}
+                        <img src="{{ note.image_url }}" alt="画像" style="max-height :80px;">
+                    {% else %}
+                        <span class="text-muted">画像なし</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <!-- 削除ボタン（モーダル）-->
+                    <button type="button" class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#deleteConfirmModal{{ note.note_id}}">
+                        削除
+                    </button>
+
+                    <!-- 削除確認モーダル -->
+                     <div class="modal fade" id="deleteConfirmModal{{ note.note_id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">メモ削除確認</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    メモ：「{{ note.note_name}}」を削除しますか？
+                                </div>
+                                <div class="modal-footer">
+                                    <form method="post" action="{{ url_for('delete_note', note_id=note.note_id) }}">
+                                        <button type="submit" class="btn btn-danger">削除する</button>
+                                    </form>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+{% block navbar_button %}
+<div class="d-flex gap-2">
+    <a href="{{ url_for('add_memo', category_id=category.category_id) }}" class="btn btn-primary">
+        メモ追加
+    </a>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTemplateModal">
+        テンプレート追加/編集
+    </button>
+</div>
+  <!-- テンプレート編集モーダル -->
+ <div class="modal fade" id="addTemplateModal" tabindex="-1" aria-labelledby="addTemplateLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <!-- ヘッダー -->
+            <div class="modal-header">
+                <h5 class="modal-title" id="addTemplateLabel">テンプレート編集</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+            </div>
+            <!-- 本文 -->
+            <div class="modal-body">
+                <form method="post" action="{{ url_for('add_template') }}">
+                    <input type="hidden" name="category_id" value="{{ category.category_id }}">
+                    <div class="mb-3">
+                        <label for="templateName" class="form-label">テンプレート名を入力</label>
+                        <input type="text" class="form-control" placeholder="例：ラーメン用テンプレート" id="template_nm" name="template_nm" value="{{ template.template_nm if template else '' }}" required>
+                    </div>
+                    <small class="text-muted d-block mb-2">
+                        ※ 未使用の項目は空欄でOK
+                    </small>
+                    <div class="mb-3">
+                        <label for="template1" class="form-label">項目１</label>
+                        <input type="text" class="form-control" placeholder="例：店名" id="template_1" name="template_1" value="{{ template.template_1 if template else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="template2" class="form-label">項目２</label>
+                        <input type="text" class="form-control" placeholder="例：待ち時間" id="template_2" name="template_2" value="{{ template.template_2 if template else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="template3" class="form-label">項目３</label>
+                        <input type="text" class="form-control" placeholder="例：トッピング" id="template_3" name="template_3" value="{{ template.template_3 if template else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="template4" class="form-label">項目４</label>
+                        <input type="text" class="form-control" id="template_4" name="template_4" value="{{ template.template_4 if template else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="template5" class="form-label">項目５</label>
+                        <input type="text" class="form-control" id="template_5" name="template_5" value="{{ template.template_5 if template else '' }}">
+                    </div>
+                    <!-- フッター -->
+                     <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+ </div>
+{% endblock %}
+{% block footer_button %}
+  <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+    ← カテゴリ一覧に戻る
+  </a>
+{% endblock %}

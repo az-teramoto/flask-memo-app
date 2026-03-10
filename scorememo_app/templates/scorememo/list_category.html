@@ -1,0 +1,93 @@
+<!-- カテゴリ追加画面 -->
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>カテゴリ一覧</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">カテゴリ</th>
+                <th scope="col">件数</th>
+                <th scope="col">操作</th>
+                <th scope="col"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+            <tr>
+                <th scope="row">{{ category.category_id }}</th>
+                <td>
+                    <i class="bi bi-folder-fill text-primary me-1"></i>
+                     <a href="{{ url_for('memo_list', category_id=category.category_id) }}" class="text-decoration-none text-dark">
+                        {{ category.category_nm }}
+                    </a>
+                </td>
+                <td style="font-size: 1.1rem; font-weight: 500;">{{ category.note_count}}</td>
+                <td>
+                    <!-- メモ追加ボタン -->
+                    <form action="{{ url_for('add_memo', category_id=category.category_id) }}" method="POST">
+                        <input class="btn btn-primary btn-sm" type="submit" value="メモを追加">
+                    </form>
+                </td>
+                <td>
+                    <!-- 削除ボタン（モーダル）-->
+                    <button type="button" class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#deleteConfirmModal{{ category.category_id}}">
+                        このカテゴリを削除
+                    </button>
+
+                    <!-- 削除確認モーダル -->
+                     <div class="modal fade" id="deleteConfirmModal{{ category.category_id}}" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">カテゴリ削除の確認</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    カテゴリ：「{{ category.category_nm}}」を削除しますか？
+                                </div>
+                                <div class="modal-footer">
+                                    <form method="post" action="{{ url_for('delete_category', category_id=category.category_id) }}">
+                                        <button type="submit" class="btn btn-danger">削除する</button>
+                                    </form>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+                                </div>
+                            </div>
+                        </div>
+                     </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- カテゴリ追加用モーダル -->
+ <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- ヘッダー -->
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCategoryLabel">カテゴリ項目の追加</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+            </div>
+            <!-- 本文 -->
+            <div class="modal-body">
+                <form method="post" action="{{ url_for('add_category')}}">
+                    <div class="mb-3">
+                        <label for="categoryName" class="form-label">追加したい項目名を入力</label>
+                        <input type="text" class="form-control" id="categoryName" name="category_nm" required>
+                    </div>
+                    <!-- フッター -->
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+ </div>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!-- 各画面のレイアウト（ヘッダー・ナビバー・フッター） -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap JS（モーダル動作用） -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <title>採点メモアプリ</title>
+</head>
+<body>
+     <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #e3f2fd;">
+<!-- layout.html のナビバー内 -->
+<div class="container-fluid">
+  <a class="navbar-brand" href="{{ url_for('home') }}">採点メモ</a>
+
+  <!-- ナビバー内ボタン：ボタンは各画面で実装又は非表示にしてください。デフォルトだと「カテゴリ追加」になります -->
+  {% block navbar_button %}
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+    カテゴリ追加
+  </button>
+  {% endblock %}
+  
+</div>
+      </nav>
+    {% block content %}
+    {% endblock %}
+
+    <!-- フッター部分：ボタンは各画面で実装ください -->
+     <footer class="mt-4 text-center">
+       {% block footer_button %}
+       {% endblock %}
+     </footer>
+
+     <!-- スクリプト部分：処理は各画面で実装ください -->
+       {% block scripts %}
+       {% endblock %}
+</body>
+</html>
