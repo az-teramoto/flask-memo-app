@@ -2,7 +2,7 @@ import boto3
 from dotenv import load_dotenv
 import os
 load_dotenv() # .envを読み込む：s3キー
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, session, url_for
 from random import randint
 from scorememo_app import app, db
 from sqlalchemy import func
@@ -10,6 +10,7 @@ from datetime import date
 from scorememo_app.models.categories import Category
 from scorememo_app.models.notes import Note
 from scorememo_app.models.templates import Template
+from scorememo_app.models.users import User
 
 # S3処理共通オブジェクト
 s3 = boto3.client(
@@ -21,6 +22,13 @@ s3 = boto3.client(
 
 # バケット名：固定
 BUCKET_NAME = "score-app-image" 
+
+# ログインテスト用
+@app.route('/test-login')
+def test_login():
+    user = User.query.first()
+    session['user_id'] = user.user_id
+    return "login ok"
 
 # ホーム（カテゴリ一覧）
 @app.route('/')
