@@ -37,17 +37,22 @@ def home():
         return "未ログイン"
 
     categories = (
-            db.session.query(
+        db.session.query(
             Category.category_id,
             Category.category_nm,
             func.count(Note.note_id).label('note_count')
-        ).outerjoin(Note, Note.category_id == Category.category_id) & (Note.user_id == session['user_id'])
-        .filter(Category.user_id == session['user_id'])
-        .group_by(Category.category_id, Category.category_nm)
-        .order_by(Category.category_id.asc())
-        .all()
+        )
+    .outerjoin(
+        Note,
+        (Note.category_id == Category.category_id) &
+        (Note.user_id == session['user_id'])
     )
-    
+    .filter(Category.user_id == session['user_id'])
+    .group_by(Category.category_id, Category.category_nm)
+    .order_by(Category.category_id.asc())
+    .all()
+    )
+
     return render_template('scorememo/list_category.html', categories=categories)
 
 # カテゴリ追加
