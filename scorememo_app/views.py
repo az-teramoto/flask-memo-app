@@ -33,6 +33,10 @@ def test_login():
 # ホーム（カテゴリ一覧）
 @app.route('/')
 def home():
+    if 'user_id' not in session:
+        return "未ログイン"
+
+    return f"ログイン中 user_id={session['user_id']}"
     categories = (
             db.session.query(
             Category.category_id,
