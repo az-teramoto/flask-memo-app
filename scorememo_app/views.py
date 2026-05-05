@@ -58,10 +58,10 @@ def login():
     return render_template('scorememo/login.html')
 
 # ログアウト
-@app.route('/logout')
+@app.route('/logout', methods=['POST'])
 def logout():
     session.clear()
-    return "ログアウトしました"
+    return redirect(url_for('login'))
 
 # ユーザー登録
 @app.route('/add_user', methods=['GET', 'POST'])
