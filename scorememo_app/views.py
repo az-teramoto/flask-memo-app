@@ -1,6 +1,10 @@
+from functools import wraps
+
 import boto3
 from dotenv import load_dotenv
 import os
+
+from werkzeug.security import check_password_hash
 load_dotenv() # .envを読み込む：s3キー
 from flask import render_template, request, redirect, session, url_for
 from random import randint
@@ -21,21 +25,42 @@ s3 = boto3.client(
     )
 
 # バケット名：固定
-BUCKET_NAME = "score-app-image" 
+BUCKET_NAME = "score-app-image"
 
-# ログインテスト用
-@app.route('/test-login')
-def test_login():
-    user = User.query.first()
-    session['user_id'] = user.user_id
-    return "login ok"
+# ログインチェックデコレーター
+def login_required(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if 'user_id' not in session:
+            return redirect(url_for('login'))
+        return func(*args, **kwargs)
+    return wrapper
+
+# ログイン認証用
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    # ログイン済みの場合、ホーム画面へ
+    if 'user_id' in session:
+        return redirect(url_for('home'))
+    
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+
+        user = User.query.filter_by(username=username).first()
+
+        if user and check_password_hash(user.password, password):
+            session['user_id'] = user.user_id
+            return redirect(url_for('home'))
+        else:
+            return "ログインに失敗しました。"
+    
+    return render_template('login.html')
 
 # ホーム（カテゴリ一覧）
 @app.route('/')
+@login_required
 def home():
-    if 'user_id' not in session:
-        return "未ログイン"
-
     categories = (
         db.session.query(
             Category.category_id,
@@ -59,7 +84,10 @@ def home():
 @app.route('/add_category', methods=['POST'])
 def add_category():
     category_nm = request.form.get('category_nm', '').strip()
-    new_category = Category(category_nm=category_nm)
+    new_category = Category(
+        category_nm=category_nm,
+        user_id = session['user_id']
+        )
     db.session.add(new_category)
     db.session.commit()
     return redirect(url_for('home'))
@@ -74,12 +102,16 @@ def delete_category(category_id):
 
 # メモ一覧
 @app.route('/memo_list/<int:category_id>', methods=['GET'])
+@login_required
 def memo_list(category_id):
     category = Category.query.get(category_id)
     template = Template.query.filter_by(category_id=category_id).first()
     notes = (
         Note.query
-        .filter(Note.category_id == category_id)
+        .filter(
+            Note.category_id == category_id,
+            Note.user_id == session['user_id']
+            )
         .order_by(Note.note_id.asc())
         .all()
     )
@@ -87,6 +119,7 @@ def memo_list(category_id):
 
 # メモ追加
 @app.route('/add_memo/<int:category_id>', methods=['GET','POST'])
+@login_required
 def add_memo(category_id):
     category = Category.query.get(category_id)
     template = Template.query.filter_by(category_id=category_id).first()
@@ -110,6 +143,7 @@ def add_memo(category_id):
 
 # メモ編集
 @app.route('/edit_memo/<int:category_id>/<int:note_id>', methods=['GET','POST'])
+@login_required
 def edit_memo(category_id,note_id):
     category = Category.query.get(category_id)
     note = Note.query.get(note_id)
@@ -135,6 +169,7 @@ def edit_memo(category_id,note_id):
 
 # メモ本文表示
 @app.route('/memo_detail/<int:note_id>', methods=['GET'])
+@login_required
 def memo_detail(note_id):
     note = Note.query.get(note_id)
     category = note.category #リレーションから取得できる
@@ -160,13 +195,22 @@ def memo_detail(note_id):
 
 # メモ保存（新規）
 @app.route('/save_memo/<int:category_id>', methods=['POST'])
-def save_memo(category_id):
+@login_required
+def save_memo(category_id):   
     note_name = request.form['note_name']
     created_date = request.form['created_date']
     score = request.form['score']
     remarks = request.form['remarks']
 
-    category = Category.query.get_or_404(category_id)
+    # ユーザーのカテゴリを取得
+    category = Category.query.filter_by(
+        category_id=category_id,
+        user_id=session['user_id']
+    ).first()
+
+    if not category:
+        return "不正なアクセスです", 403
+    
     category_name = category.category_nm
 
     # 画像ファイルを取得
@@ -201,7 +245,8 @@ def save_memo(category_id):
 
     # 登録
     new_note = Note(
-        category_id=category_id, 
+        category_id=category_id,
+        user_id=session['user_id'], 
         note_name=note_name,
         created_date=created_date, 
         score=score, 
@@ -219,6 +264,7 @@ def save_memo(category_id):
 
 # メモ保存（更新）
 @app.route('/update_memo/<int:note_id>', methods=['POST'])
+@login_required
 def update_memo(note_id):
     note = Note.query.get_or_404(note_id)
 
@@ -290,8 +336,10 @@ def delete_note(note_id):
 
 # テンプレート追加・編集
 @app.route('/add_template', methods=['POST'])
+@login_required
 def add_template():
     category_id = request.form.get('category_id')
+    user_id = session['user_id']
     template_nm = request.form.get('template_nm', '').strip()
     template_1 = request.form.get('template_1', '').strip()
     template_2 = request.form.get('template_2', '').strip()
@@ -315,6 +363,7 @@ def add_template():
         # INSERT
         template = Template(
             category_id=category_id,
+            user_id=user_id,
             template_nm=template_nm,
             template_1=template_1,
             template_2=template_2,

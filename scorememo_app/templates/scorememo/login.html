@@ -1,0 +1,16 @@
+<!-- ログイン画面 -->
+{% extends "layout.html" %}
+
+{% block navbar_button %}
+<!-- ナビバーのボタンは非表示 -->
+{% endblock %}
+
+{% block content %}
+<h2>ログイン</h2>
+
+<form method="post">
+    <input type="text" name="username" placeholder="ユーザ名">
+    <input type="password" name="password" placeholder="パスワード">
+    <button type="submit">ログイン</button>
+</form>
+{% block content %}
