@@ -55,7 +55,7 @@ def login():
         else:
             return "ログインに失敗しました。"
     
-    return render_template('login.html')
+    return render_template('scorememo/login.html')
 
 # ログアウト
 @app.route('/logout')
