@@ -58,7 +58,7 @@ def login():
     return render_template('scorememo/login.html')
 
 # ログアウト
-@app.route('/logout', methods=['POST'])
+@app.route('/logout')
 def logout():
     session.clear()
     return redirect(url_for('login'))
