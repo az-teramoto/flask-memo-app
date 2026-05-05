@@ -65,7 +65,7 @@ def logout():
 
 # ユーザー登録
 @app.route('/add_user', methods=['GET', 'POST'])
-def register():
+def add_user():
 
     # すでにログインしてる場合はホームへ
     if 'user_id' in session:
