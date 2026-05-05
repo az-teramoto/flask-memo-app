@@ -175,17 +175,18 @@ def add_memo(category_id):
 
     # テンプレ項目をリスト化（idx：順番、label：項目名、value：値）
     template_fields = []
-    for i in range(1,6):
-        label = getattr(template, f"template_{i}")
-        if not label:
-            continue
-        template_fields.append(
-            {
-                "idx": i,
-                "label": label,
-                "value": "" # 明示的に空
-            }
-        )
+    if template:
+        for i in range(1,6):
+            label = getattr(template, f"template_{i}", None)
+            if not label:
+                continue
+            template_fields.append(
+                {
+                    "idx": i,
+                    "label": label,
+                    "value": "" # 明示的に空
+                }
+            )
 
     today = date.today().strftime('%Y-%m-%d') #yyyy-mm-dd型
     return render_template('scorememo/add_note.html',category=category, today=today, template_fields=template_fields)
