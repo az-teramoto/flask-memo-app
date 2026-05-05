@@ -72,18 +72,18 @@ def add_user():
         return redirect(url_for('home'))
     
     if request.method == 'POST':
-        username = request.form.get('username', '').strip()
+        user_nm  = request.form.get('username', '').strip()
         password = request.form.get('password', '').strip()
 
         # バリデーション
-        if not username or not password:
+        if not user_nm  or not password:
             return "ユーザー名とパスワードは必ず入力してください"
         
         if len(password) < 4:
             return "パスワードは4文字以上にしてください"
         
         # 重複チェック
-        existing_user = User.query.filter_by(username=username).first()
+        existing_user = User.query.filter_by(user_nm =user_nm).first()
         if existing_user:
             return "そのユーザー名は既に使用されています"
         
@@ -92,8 +92,8 @@ def add_user():
 
         # ユーザー登録
         new_user = User(
-            username=username,
-            password=hashed_pw
+            user_nm =user_nm ,
+            password_hash=hashed_pw
         )
 
         db.session.add(new_user)
