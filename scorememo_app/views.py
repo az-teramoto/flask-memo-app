@@ -76,7 +76,7 @@ def add_user():
         password = request.form.get('password', '').strip()
 
         # バリデーション
-        if not username or password:
+        if not username or not password:
             return "ユーザー名とパスワードは必ず入力してください"
         
         if len(password) < 4:
