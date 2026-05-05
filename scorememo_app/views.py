@@ -4,7 +4,7 @@ import boto3
 from dotenv import load_dotenv
 import os
 
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 load_dotenv() # .envを読み込む：s3キー
 from flask import render_template, request, redirect, session, url_for
 from random import randint
@@ -62,6 +62,49 @@ def login():
 def logout():
     session.clear()
     return "ログアウトしました"
+
+# ユーザー登録
+@app.route('/add_user', methods=['GET', 'POST'])
+def register():
+
+    # すでにログインしてる場合はホームへ
+    if 'user_id' in session:
+        return redirect(url_for('home'))
+    
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+
+        # バリデーション
+        if not username or password:
+            return "ユーザー名とパスワードは必ず入力してください"
+        
+        if len(password) < 4:
+            return "パスワードは4文字以上にしてください"
+        
+        # 重複チェック
+        existing_user = User.query.filter_by(username=username).first()
+        if existing_user:
+            return "そのユーザー名は既に使用されています"
+        
+        # パスワードハッシュ化
+        hashed_pw = generate_password_hash(password)
+
+        # ユーザー登録
+        new_user = User(
+            username=username,
+            password=hashed_pw
+        )
+
+        db.session.add(new_user)
+        db.session.commit()
+
+        # 自動ログイン
+        session['user_id'] = new_user.user_id
+
+        return redirect(url_for('home'))
+    
+    return render_template('scorememo/add_user.html')
 
 # ホーム（カテゴリ一覧）
 @app.route('/')
