@@ -57,6 +57,12 @@ def login():
     
     return render_template('login.html')
 
+# ログアウト
+@app.route('/logout')
+def logout():
+    session.clear()
+    return "ログアウトしました"
+
 # ホーム（カテゴリ一覧）
 @app.route('/')
 @login_required
