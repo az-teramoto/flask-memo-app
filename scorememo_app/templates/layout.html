@@ -19,14 +19,6 @@
 <div class="container-fluid">
   <a class="navbar-brand" href="{{ url_for('home') }}">採点メモ</a>
 
-  <div class="ms-auto d-flex align-items-center">
-    {% if 'user_id' in session %}
-      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
-        ログアウト
-      </a>
-    {% endif %}
-  </div>
-  
   <!-- ナビバー内ボタン：ボタンは各画面で実装又は非表示にしてください。デフォルトだと「カテゴリ追加」になります -->
   {% block navbar_button %}
   <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
@@ -42,6 +34,13 @@
     <!-- フッター部分：ボタンは各画面で実装ください -->
      <footer class="mt-4 text-center">
        {% block footer_button %}
+
+           {% if 'user_id' in session %}
+              <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+                ログアウト
+              </a>
+            {% endif %}
+
        {% endblock %}
      </footer>
 
