@@ -14,39 +14,56 @@
     <title>採点メモアプリ</title>
 </head>
 <body>
-     <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #e3f2fd;">
-<!-- layout.html のナビバー内 -->
-<div class="container-fluid">
-  <a class="navbar-brand" href="{{ url_for('home') }}">採点メモ</a>
+  <nav class="navbar navbar-expand-lg navbar-light" style="background-color: #e3f2fd;">
+    <!-- layout.html のナビバー内 -->
+    <div class="container-fluid">
 
-  <!-- ナビバー内ボタン：ボタンは各画面で実装又は非表示にしてください。デフォルトだと「カテゴリ追加」になります -->
-  {% block navbar_button %}
-  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
-    カテゴリ追加
-  </button>
-  {% endblock %}
-  
-</div>
-      </nav>
-    {% block content %}
-    {% endblock %}
+      <!-- 左側 -->
+      <a class="navbar-brand" href="{{ url_for('home') }}">採点メモ</a>
 
-    <!-- フッター部分：ボタンは各画面で実装ください -->
-    <footer class="mt-4 fixed-bottom bg-light py-2">
-      <div class="d-flex justify-content-end">
-        {% block footer_button %}
+      <!-- 右側 -->
+      <div class="d-flex align-items-center ms-auto">
 
-          {% if 'user_id' in session %}
-            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
-              ログアウト
-            </a>
-          {% endif %}
+        <!-- ユーザ名表示 -->
+        {% if session.get('user_name') %}
+          <span class="me-3">
+            こんにちは、{{ session['user_name'] }} さん
+          </span>
+        {% endif %}
 
+        <!-- ナビバー内ボタン：ボタンは各画面で実装又は非表示にしてください。デフォルトだと「カテゴリ追加」になります -->
+        {% block navbar_button %}
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+          カテゴリ追加
+        </button>
         {% endblock %}
-      </div>
-    </footer>
-     <!-- スクリプト部分：処理は各画面で実装ください -->
-       {% block scripts %}
-       {% endblock %}
+
+        <!-- ログアウトボタン -->
+        {% if 'user_id' in session %}
+          <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+            ログアウト
+          </a>
+        {% endif %}
+
+      </div>   
+    </div>
+  <!-- ナビバー内処理おわり -->
+  </nav>
+
+  {% block content %}
+  {% endblock %}
+
+  <!-- フッター部分：ボタンは各画面で実装ください -->
+  <footer class="mt-4 fixed-bottom bg-light py-2">
+    <div class="d-flex justify-content-end">
+      {% block footer_button %}
+
+      {% endblock %}
+    </div>
+  </footer>
+
+  <!-- スクリプト部分：処理は各画面で実装ください -->
+    {% block scripts %}
+    {% endblock %}
 </body>
 </html>
