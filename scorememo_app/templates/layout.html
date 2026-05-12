@@ -40,7 +40,7 @@
 
         <!-- ログアウトボタン -->
         {% if 'user_id' in session %}
-          <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+          <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm ms-2">
             ログアウト
           </a>
         {% endif %}
@@ -54,7 +54,7 @@
   {% endblock %}
 
   <!-- フッター部分：ボタンは各画面で実装ください -->
-  <footer class="mt-4 fixed-bottom bg-light py-2">
+  <footer class="mt-4 bg-light py-2">
     <div class="d-flex justify-content-end">
       {% block footer_button %}
 

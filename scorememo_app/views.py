@@ -51,6 +51,7 @@ def login():
 
         if user and check_password_hash(user.password_hash, password):
             session['user_id'] = user.user_id
+            session['user_name'] = user.user_nm
             return redirect(url_for('home'))
         else:
             return "ログインに失敗しました。"
