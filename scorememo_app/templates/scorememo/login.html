@@ -6,14 +6,36 @@
 {% endblock %}
 
 {% block content %}
-<h2>ログイン</h2>
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4">ログイン</h2>
 
-<form method="post">
-    <input type="text" name="username" placeholder="ユーザ名">
-    <input type="password" name="password" placeholder="パスワード">
-    <button type="submit">ログイン</button>
-</form>
-<a href="{{ url_for('add_user') }}" class="btn btn-secondary">
-  新規登録
-</a>
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">ユーザー名</label>
+                            <input type="text" name="username" class="form-control" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">パスワード</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary">ログイン</button>
+                        </div>
+
+                        <div class="text-center">
+                            <a href="{{ url_for('add_user') }}" class="btn btn-outline-secondary" >新規登録</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
