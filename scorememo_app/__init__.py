@@ -1,9 +1,11 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
 app.config.from_object('scorememo_app.config')
-app.secret_key = "my-secret-key-123"
 
 db = SQLAlchemy(app)
 from .models import categories
